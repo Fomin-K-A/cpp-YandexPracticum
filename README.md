@@ -8,7 +8,8 @@
 |---|---|---|---|
 | Sprint 1 | Основы C++ с Qt | Калькулятор с памятью | [Тык*](https://github.com/Fomin-K-A/cpp-yandex-practicum-calculator-sprint1) |
 | Sprint 2 | Основы C++ с Qt | Калькулятор на Qt | [Тык*](https://github.com/Fomin-K-A/cpp-yandex-practicum-QtCalculator-sprint2) |
-
+| Sprint 3 | Основы C++ с Qt | Шаблонный калькулятор на Qt | [Тык*](https://github.com/Fomin-K-A/cpp-yandex-practicum-template-QtCalculator-sprint3) |
+ 
 
 ## Интересные задачи на Qt
 
