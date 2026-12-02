@@ -1,0 +1,189 @@
+#include "mainwindow.h"
+#include "ui_mainwindow.h"
+
+#include <iterator>
+#include <QMessageBox>
+#include <QFileDialog>
+#include <QFile>
+#include <QTextStream>
+
+MainWindow::MainWindow(QWidget *parent)
+    : QMainWindow(parent)
+    , ui(new Ui::MainWindow) {
+    ui->setupUi(this);
+
+    ApplyModel();
+    ApplyIterator();
+}
+
+
+MainWindow::~MainWindow() {
+    delete ui;
+}
+
+
+void MainWindow::ApplyModel()
+{
+    const auto preserve_iter = vector_model_.iterator;
+
+    ui->list_widget->clear();
+    int row = 0;
+    for (const auto& item : vector_model_.items) {
+        ui->list_widget->addItem(QString::number(row) + ": " +
+                                 QString::fromStdString(item));
+        ++row;
+    }
+    ui->list_widget->addItem("end");
+
+    ui->btn_pop_back->setEnabled(!vector_model_.items.empty());
+    UpdateSize();
+
+    vector_model_.iterator = preserve_iter;
+    ApplyIterator();
+}
+
+
+void MainWindow::on_btn_days_of_week_clicked()
+{
+    vector_model_.items = days_of_week;
+    vector_model_.iterator = vector_model_.items.begin();
+    ApplyModel();
+}
+
+void MainWindow::on_btn_month_clicked()
+{
+    vector_model_.items = months_of_year;
+    vector_model_.iterator = vector_model_.items.begin();
+    ApplyModel();
+}
+
+
+void MainWindow::on_btn_push_back_clicked()
+{
+    vector_model_.items.push_back(ui->txt_elem_content->text().toStdString());
+    vector_model_.iterator = vector_model_.items.begin();
+    ApplyModel();
+}
+
+void MainWindow::on_btn_pop_back_clicked()
+{
+    if (vector_model_.items.empty()) {
+        return;
+    }
+
+    vector_model_.items.pop_back();
+    vector_model_.iterator = vector_model_.items.begin();
+    ApplyModel();
+}
+
+
+void MainWindow::on_btn_clear_clicked()
+{
+    vector_model_.items.clear();
+    vector_model_.iterator = vector_model_.items.begin();
+    ApplyModel();
+}
+
+
+void MainWindow::UpdateSize() {
+    ui->txt_size->setText(QString::number(vector_model_.items.size()));
+}
+
+void MainWindow::ApplyIterator()
+{
+    auto distance = std::distance(vector_model_.items.begin(), vector_model_.iterator);
+    ui->list_widget->setCurrentRow(distance);
+
+    bool is_end = (vector_model_.iterator == vector_model_.items.end());
+
+    ui->btn_edit->setDisabled(is_end);
+    ui->btn_plus->setDisabled(is_end);
+    ui->btn_erase->setDisabled(is_end);
+
+    ui->btn_minus->setDisabled(vector_model_.iterator == vector_model_.items.begin());
+
+    if (!is_end) {
+        ui->txt_elem_content->setText(QString::fromStdString(*vector_model_.iterator));
+    } else {
+        ui->txt_elem_content->clear();
+    }
+}
+
+void MainWindow::on_list_widget_currentRowChanged(int currentRow)
+{
+    if (currentRow < 0) {
+        return;
+    }
+
+    vector_model_.iterator = vector_model_.items.begin() + currentRow;
+
+    ApplyIterator();
+}
+
+
+void MainWindow::on_btn_insert_clicked()
+{
+    const auto text = ui->txt_elem_content->text().toStdString();
+    vector_model_.items.insert(vector_model_.iterator, text);
+    vector_model_.iterator = vector_model_.items.begin();
+    ApplyModel();
+}
+
+void MainWindow::on_btn_erase_clicked()
+{
+    if (vector_model_.iterator == vector_model_.items.end()) {
+        return;
+    }
+
+    vector_model_.items.erase(vector_model_.iterator);
+    vector_model_.iterator = vector_model_.items.begin();
+    ApplyModel();
+}
+
+
+void MainWindow::on_btn_minus_clicked()
+{
+    if (vector_model_.iterator != vector_model_.items.begin()) {
+        --vector_model_.iterator;
+        ApplyIterator();
+    }
+}
+
+
+void MainWindow::on_btn_plus_clicked()
+{
+    if(vector_model_.iterator != vector_model_.items.end()){
+        ++vector_model_.iterator;
+        ApplyIterator();
+    }
+}
+
+
+void MainWindow::on_btn_begin_clicked()
+{
+    vector_model_.iterator = vector_model_.items.begin();
+    ApplyIterator();
+}
+
+
+
+
+void MainWindow::on_btn_end_clicked()
+{
+    vector_model_.iterator = vector_model_.items.end();
+    ApplyIterator();
+}
+
+
+void MainWindow::on_btn_edit_clicked()
+{
+    if (vector_model_.iterator == vector_model_.items.end()) {
+        return;
+    }
+
+    const QString text = ui->txt_elem_content->text();
+    *vector_model_.iterator = text.toStdString();
+
+    const int row = ui->list_widget->currentRow();
+    ui->list_widget->currentItem()->setText(QString::number(row) + ": " + text);
+}
