@@ -20,3 +20,4 @@
 | 3 | Альбом | [Тык*](https://github.com/Fomin-K-A/cpp-Qt-photoalbum) |
 | 4 | Форматировщик дат | [Тык*](https://github.com/Fomin-K-A/cpp-Qt-format-date) |
 | 5 | Гороскоп | [Тык*](https://github.com/Fomin-K-A/cpp-Qt-calendar-horoscope) |
+| 6 | Эмулятор вектора | [Тык*](https://github.com/Fomin-K-A/cpp-Qt-vector-emulator) |
