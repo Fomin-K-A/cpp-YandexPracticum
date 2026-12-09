@@ -1,0 +1,64 @@
+Словари можно использовать для решения самых разных задач, будь то учёт товаров или счётчик слов в тексте. Вам предстоит создать телефонный справочник, основанный на реализации словаря SimpleMap из предыдущей задачи.
+Что нужно сделать
+Создайте класс PhoneBook, который будет хранить телефонные номера, записанные в словарь. 
+В качестве ключей должны использоваться имена (названия контактов), а в качестве значений — числа. В среднем длина номеров составляет 10 цифр, поэтому для них нужно взять тип uint64_t. Для простоты наш справочник не будет контролировать соответствие чисел формату телефонных номеров.
+В классе должен быть конструктор для инициализации словаря, а также следующие методы:
+bool AddName(const std::string& name, const uint64_t& number) — добавляет новый контакт в справочник и возвращает true. Если номер с таким именем уже есть, возвращает false.
+bool DeleteName(const std::string& name) — удаляет контакт и возвращает true. Если контакт не найден, возвращает false.
+bool ChangeNumber(const std::string& name, const uint64_t& number) — меняет номер для указанного контакта. Аналогично возвращает false, если контакта нет в справочнике.
+std::optional<uint64_t> GetNumber(const std::string& name) — позволяет найти номер по имени (названию контакта). Возвращает номер или std::nullopt, если контакт не найден.
+Пример использования справочника:
+
+PhoneBook book{{{"Mom"s, 7914111111}, {"Sister"s, 7962333333}}};
+    
+auto number = book.GetNumber("Mom"s);
+if (number.has_value()) {
+    std::cout << "Номер: "s << number.value() << std::endl;
+} else {
+    std::cout << "Контакт не найден"s << std::endl;
+} 
+Для решения задачи вам нужно отредактировать только файл phone_book.h.
+Юнит-тесты
+Тест 1
+
+PhoneBook book{{{"Mom"s, 7914111111}, {"Sister"s, 7962333333}}};
+
+assert(book.GetNumber("Mom"s).has_value());
+assert(book.GetNumber("Sister"s).has_value());
+assert(!book.GetNumber("Dad"s).has_value());
+
+assert(book.GetNumber("Mom"s).value() == 7914111111);
+assert(book.GetNumber("Sister"s).value() == 7962333333); 
+Тест 2
+
+PhoneBook book{{}};
+    
+assert(book.AddName("Mom"s, 7914111111));
+assert(!book.AddName("Mom"s, 790000000));
+assert(book.GetNumber("Mom"s).has_value());
+assert(book.GetNumber("Mom"s).value() == 7914111111);
+
+assert(book.AddName("Sister"s, 7962333333));
+assert(!book.AddName("Sister"s, 791000022));
+assert(book.GetNumber("Sister"s).has_value());
+assert(book.GetNumber("Sister"s).value() == 7962333333); 
+Тест 3
+
+PhoneBook book{{{"Mom"s, 7914111111}, {"Sister"s, 7962333333}}};
+    
+assert(!book.DeleteName("Granny"s));
+
+assert(book.DeleteName("Mom"s));
+assert(!book.DeleteName("Mom"s));
+assert(!book.GetNumber("Mom"s).has_value());
+assert(book.AddName("Mom"s, 73723645112)); 
+Тест 4
+
+PhoneBook book{{{"Mom"s, 7914111111}, {"Sister"s, 7962333333}}};
+    
+assert(!book.ChangeNumber("Dad"s, 111111111));
+
+assert(book.ChangeNumber("Mom"s, 5555555555));
+assert(book.ChangeNumber("Mom"s, 6666666666));
+assert(book.GetNumber("Mom"s).has_value());
+assert(book.GetNumber("Mom"s).value() == 6666666666); 

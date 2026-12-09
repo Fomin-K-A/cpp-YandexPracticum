@@ -1,0 +1,81 @@
+Словарь — очень полезный инструмент. Мы предлагаем вам сделать собственную наивную реализацию словаря, поддерживающую его базовые операции.
+Что нужно сделать
+Создайте класс SimpleMap, который можно использовать в качестве словаря. Данные должны храниться в виде вектора пар.
+Чтобы словарь можно было использовать с любыми типами ключей и значений, реализуйте его в виде шаблона.
+Добавьте в класс следующие методы:
+bool Contains(const K& key) — проверяет, есть ли в словаре указанный ключ.
+void Insert(const K& key, const V& value) — находит элемент по ключу и меняет его значение. Если элемента не существует, он добавляется в словарь.
+void Delete(const K& key) — удаляет ключ, если он есть в словаре.
+Перегрузка операции [] — используется для чтения и изменения значений по ключу. Если указанный ключ не найден, программа должна завершиться с ошибкой, вызванной методом std::abort().
+  Реализуйте эту операцию в двух вариантах: константном для чтения и неконстантном для записи.
+GetSize() — возвращает количество элементов в словаре.
+Также в классе должно быть два конструктора:
+Конструктор по умолчанию.
+Конструктор с параметрами SimpleMap(std::vector<std::pair<K, V>> data) для инициализации словаря.
+Пример использования класса:
+
+SimpleMap<std::string, int> map {{{"one"s, 1}}};
+map.Insert("two"s, 2);
+
+map["two"s] = -2;
+
+if (map.Contains("two"s)) {
+    std::cout << "Элемент с ключом two = "s << map["two"s] << std::endl; // -2.
+} else {
+    std::cout << "Ключ не найден"s << std::endl;
+} 
+Юнит-тесты
+Тест 1
+
+SimpleMap<std::string, int> map_empty;
+assert(map_empty.GetSize() == 0);
+assert(!map_empty.Contains("one"s));
+
+SimpleMap<std::string, int> map {{{"one"s, 1}}};
+assert(map.GetSize() == 1);
+assert(map.Contains("one"s));
+assert(!map.Contains("three"s)); 
+Тест 2
+
+SimpleMap<std::string, int> map {{{"zero"s, 0}, {"one"s, 1}}};
+assert(map["zero"s] == 0);
+assert(map["one"s]  == 1);
+
+map["one"s] = -1;
+assert(map["one"s]  == -1); 
+Тест 3
+
+SimpleMap<std::string, int> map {{{"zero"s, 0}, {"one"s, 1}}};
+    
+map.Insert("two"s, 2);
+map.Insert("three"s, 3);
+
+assert(map.GetSize() == 4);
+assert(map.Contains("two"s));
+assert(map["two"s] == 2);
+
+assert(map.Contains("three"s));
+assert(map["three"s] == 3);
+
+map.Insert("three"s, 333);
+assert(map.GetSize() == 4);
+assert(map.Contains("three"s));
+assert(map["three"s] == 333); 
+Тест 4
+
+SimpleMap<std::string, int> map {{{"zero"s, 0}, {"one"s, 1}, {"two"s, 2}}};
+
+map.Delete("five"s);
+assert(map.GetSize() == 3);
+assert(!map.Contains("five"s));
+
+map.Delete("one"s);
+assert(map.GetSize() == 2);
+assert(!map.Contains("one"s));
+
+map.Delete("zero"s);
+assert(map.GetSize() == 1);
+assert(!map.Contains("zero"s));
+
+map.Delete("two"s);
+assert(map.GetSize() == 0); 
