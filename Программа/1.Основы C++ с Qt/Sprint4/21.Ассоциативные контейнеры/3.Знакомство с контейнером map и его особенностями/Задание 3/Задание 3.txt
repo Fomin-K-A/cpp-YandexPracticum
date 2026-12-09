@@ -1,0 +1,26 @@
+Слова называются анаграммами, если одно из них можно получить перестановкой букв в другом. Например, слова eat и tea — анаграммы, a be и bee — нет. При этом строчные и заглавные буквы будем считать разными.
+Что нужно сделать
+Напишите функцию для проверки, являются ли два слова анаграммами. В этом случае они имеют одинаковые наборы букв в равных количествах. Идеальная работа для счётчика на основе std::map!
+Действуйте по шагам:
+Создайте функцию CountChars для подсчёта букв в слове. Эта функция должна возвращать словарь.
+Создайте функцию CheckAnagram, которая принимает два слова, использует CountChars и возвращает результат проверки.
+Пример работы функции:
+
+if (CheckAnagram("tea"s, "eat"s)) {
+    std::cout << "Слова являются анаграммами"s << std::endl;
+} 
+Юнит-тесты
+Тест 1
+
+assert(CheckAnagram("tea"s, "eat"s));
+assert(CheckAnagram("ocean"s, "canoe"s));
+
+assert(!CheckAnagram("battle"s, "beatle"s));
+assert(!CheckAnagram("lift"s, "elevator"s));
+
+assert(!CheckAnagram("Cat"s, "cat"s));
+assert(CheckAnagram("Bad"s, "daB"s));
+
+assert(CheckAnagram(""s, ""s));
+assert(CheckAnagram("a"s, "a"s));
+assert(!CheckAnagram("b"s, "bb"s)); 

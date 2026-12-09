@@ -1,0 +1,50 @@
+Теперь вы знаете, как работает библиотечная версия map. Благодаря структуре и различным оптимизациям её методы выполняются более эффективно, чем, например, у вектора пар, хранящего такую же информацию.
+Давайте улучшим наш телефонный справочник, сделав так, чтобы данные хранились в std::map.
+Что нужно сделать
+Напишите класс PhoneBook с использованием std::map. Напомним требования к этому классу:
+PhoneBook хранит телефонные номера, записанные в словарь, где ключи — имена контактов, а значения — номера типа uint64_t.
+В классе должен быть конструктор для инициализации словаря.
+В классе должно быть три метода:
+bool AddName(const std::string& name, const uint64_t number) — добавляет новый контакт в справочник и возвращает true. Если номер с таким именем уже есть, возвращает false.
+bool ChangeNumber(const std::string& name, const uint64_t number) — меняет номер для указанного контакта. Аналогично возвращает false, если контакта нет в справочнике.
+std::optional<uint64_t> GetNumber(const std::string& name) — позволяет найти номер по имени (названию контакта). Возвращает номер или std::nullopt, если контакт не найден.
+Юнит-тесты
+Тест 1
+
+{   
+    PhoneBook book{{{"Mom"s, 7914111111}, {"Sister"s, 7962333333}}};
+    
+    assert(book.GetNumber("Mom"s).has_value());
+    assert(book.GetNumber("Sister"s).has_value());
+    assert(!book.GetNumber("Dad"s).has_value());
+    
+    assert(book.GetNumber("Mom"s).value() == 7914111111);
+    assert(book.GetNumber("Sister"s).value() == 7962333333);
+} 
+Тест 2
+
+{
+    PhoneBook book{{}};
+    
+    assert(book.AddName("Mom"s, 7914111111));
+    assert(!book.AddName("Mom"s, 790000000));
+    assert(book.GetNumber("Mom"s).has_value());
+    assert(book.GetNumber("Mom"s).value() == 7914111111);
+    
+    assert(book.AddName("Sister"s, 7962333333));
+    assert(!book.AddName("Sister"s, 791000022));
+    assert(book.GetNumber("Sister"s).has_value());
+    assert(book.GetNumber("Sister"s).value() == 7962333333);
+} 
+Тест 3
+
+{
+    PhoneBook book{{{"Mom"s, 7914111111}, {"Sister"s, 7962333333}}};
+    
+    assert(!book.ChangeNumber("Dad"s, 111111111));
+    
+    assert(book.ChangeNumber("Mom"s, 5555555555));
+    assert(book.ChangeNumber("Mom"s, 6666666666));
+    assert(book.GetNumber("Mom"s).has_value());
+    assert(book.GetNumber("Mom"s).value() == 6666666666);
+} 
