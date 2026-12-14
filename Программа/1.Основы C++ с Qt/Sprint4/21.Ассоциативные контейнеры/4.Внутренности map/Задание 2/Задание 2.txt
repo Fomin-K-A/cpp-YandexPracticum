@@ -1,0 +1,109 @@
+В уроке мы говорили, что словари со сложными структурами идеально подходят для  хранения многомерных данных, к которым нужно обращаться по ключам. Давайте используем этот подход, чтобы создать класс для книги рецептов!
+Что нужно сделать
+В заготовке вам дан класс RecipeBook. Вся информация о рецептах хранится в составном словаре такого вида: std::map<название рецепта (string), std::map<ингредиент string, количество (int)>>.
+Добавьте в класс следующие методы:
+Конструктор с параметром std::map для инициализации списка рецептов.
+Метод AddRecipe для добавления рецепта. Он принимает два параметра: название и словарь с перечнем ингредиентов. Если рецепт с таким названием уже есть, функция не меняет его и возвращает false.
+Метод DropRecipe для удаления рецепта. В качестве параметра указывается строка с названием. Если такого рецепта нет, возвращается false.
+Метод GetAllRecipes, который возвращает вектор строк с названиями всех рецептов.
+Метод GetRecipe, который получает название рецепта и возвращает либо словарь с его ингредиентами, либо std::nullopt, если рецепт не найден.
+Метод FindByIngredient, который получает название ингредиента и возвращает вектор с названиями всех рецептов, в которых он используется.
+Пример работы с классом:
+
+std::map<std::string, std::map<std::string, int>> initialRecipes = {
+    {"Pasta"s, {{"pasta"s, 200}, {"tomato"s, 1}}},
+    {"Salad"s, {{"lettuce"s, 100}, {"tomato"s, 2}}}
+};
+RecipeBook recipeBook(initialRecipes);
+
+recipeBook.AddRecipe("Soup"s, {{"carrot"s, 2}, {"onion"s, 1}});
+recipeBook.DropRecipe("Salad"s);
+
+std::cout << "All recipes: "s;
+for (const std::string& recipe : recipeBook.GetAllRecipes()) {
+    std::cout << recipe << std::endl;
+} 
+Юнит-тесты
+Тест 1
+
+RecipeBook recipeBook;
+assert(recipeBook.GetAllRecipes().size() == 0);
+
+assert(recipeBook.AddRecipe("Cake"s, {{"sugar"s, 50}, {"flour"s, 100}}));
+assert(recipeBook.GetAllRecipes().size() == 1);
+
+assert(!recipeBook.AddRecipe("Cake"s, {{"cake mix"s, 220}}));
+assert(recipeBook.GetAllRecipes().size() == 1);
+
+assert(recipeBook.AddRecipe("Pasta"s, {{"pasta"s, 200}, {"tomato"s, 1}}));
+assert(recipeBook.AddRecipe("Salad"s, {{"lettuce"s, 200}, {"tomato"s, 2}}));
+assert(recipeBook.GetAllRecipes().size() == 3); 
+Тест 2
+
+std::map<std::string, std::map<std::string, int>> initialRecipes = {
+    {"Pasta"s, {{"pasta"s, 200}, {"tomato"s, 1}}},
+    {"Salad"s, {{"lettuce"s, 100}, {"tomato"s, 2}}}
+};
+RecipeBook recipeBook(initialRecipes);
+assert(recipeBook.GetAllRecipes().size() == 2);
+assert(recipeBook.GetAllRecipes()[0] == "Pasta"s);
+assert(recipeBook.GetAllRecipes()[1] == "Salad"s); 
+Тест 3
+
+std::map<std::string, std::map<std::string, int>> initialRecipes = {
+    {"Pasta"s, {{"pasta"s, 200}, {"tomato"s, 1}}},
+    {"Salad"s, {{"lettuce"s, 100}, {"tomato"s, 2}}}
+};
+RecipeBook recipeBook(initialRecipes);
+assert(recipeBook.GetAllRecipes().size() == 2);
+
+assert(!recipeBook.DropRecipe("Cake"s));
+assert(recipeBook.GetAllRecipes().size() == 2);
+
+assert(recipeBook.DropRecipe("Pasta"s));
+assert(recipeBook.GetAllRecipes().size() == 1);
+
+assert(!recipeBook.DropRecipe("Pasta"s));
+assert(recipeBook.GetAllRecipes().size() == 1);
+
+assert(recipeBook.DropRecipe("Salad"s));
+assert(recipeBook.GetAllRecipes().size() == 0); 
+Тест 4
+
+std::map<std::string, std::map<std::string, int>> initialRecipes = {
+    {"Pasta"s, {{"pasta"s, 200}, {"tomato"s, 1}}},
+    {"Salad"s, {{"lettuce"s, 100}, {"tomato"s, 2}}}
+};
+RecipeBook recipeBook(initialRecipes);
+
+assert(!recipeBook.GetRecipe("Cake"s).has_value());
+assert(recipeBook.GetRecipe("Salad"s).has_value());
+assert(recipeBook.GetRecipe("Salad"s).value() == initialRecipes["Salad"s]);
+
+std::map<std::string, int> initialCake = {
+    {"sugar"s, 50}, 
+    {"flour"s, 100}
+};
+recipeBook.AddRecipe("Cake"s, initialCake);
+assert(recipeBook.GetRecipe("Cake"s).has_value());
+assert(recipeBook.GetRecipe("Cake"s).value() == initialCake);
+
+assert(recipeBook.DropRecipe("Cake"s));
+assert(!recipeBook.GetRecipe("Cake"s).has_value()); 
+Тест 5
+
+std::map<std::string, std::map<std::string, int>> initialRecipes = {
+    {"Pasta"s, {{"pasta"s, 200}, {"tomato"s, 1}}},
+    {"Salad"s, {{"lettuce"s, 100}, {"tomato"s, 2}}},
+    {"Soup"s, {{"carrot"s, 2}, {"onion"s, 1}}}
+};
+RecipeBook recipeBook(initialRecipes);
+
+assert(recipeBook.FindByIngredient("tomato"s).size() == 2);
+assert(recipeBook.FindByIngredient("tomato"s)[0] == "Pasta"s);
+assert(recipeBook.FindByIngredient("tomato"s)[1] == "Salad"s);
+
+assert(recipeBook.FindByIngredient("lettuce"s).size() == 1);
+assert(recipeBook.FindByIngredient("lettuce"s)[0] == "Salad"s);
+
+assert(recipeBook.FindByIngredient("sugar"s).size() == 0); 

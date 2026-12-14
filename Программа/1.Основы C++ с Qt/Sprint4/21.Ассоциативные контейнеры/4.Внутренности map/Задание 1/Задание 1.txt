@@ -1,0 +1,62 @@
+Возможность находить значения по ключам помогает в решении многих задач. Но бывает полезна и обратная операция — определение ключа по значению. Например, при работе с англо-русским словарём было бы удобно находить как английские слова по русским, так и русские по английским.
+Мы предлагаем вам написать реализацию такого std::map.
+Что нужно сделать
+Вам дана заготовка класса BiMap, который работает так же, как обычный словарь, за исключением того, что умеет возвращать и значения по ключам, и ключи по значениям. Для этого его элементы записываются в два внутренних словаря:
+
+private:
+    std::map<K, V> forward_;  // Словарь <ключ, значение>.
+    std::map<V, K> backward_; // Словарь <значение, ключ>.  
+Напишите для этого класса следующие методы:
+BiMap(const std::map<K, V>& input_map) — конструктор, принимающий в качестве параметра обычный std::map и записывающий его в два внутренних словаря.
+void Insert(const std::pair<K, V> item) — позволяет добавить новый элемент в класс. Для упрощения реализации считайте, что класс не работает с дубликатами.
+std::optional<V> GetByKey(const K& key) — позволяет получить значение по ключу. Если ключа нет, возвращает std::nullopt.
+std::optional<K> GetByValue(const V& value) — позволяет получить ключ по значению. Если значения нет, возвращает std::nullopt.
+Обратите внимание, что класс является шаблоном.
+Пример использования BiMap:
+
+BiMap<std::string, std::string> bimap;
+bimap.Insert({"Понедельник"s, "Monday"s});
+
+std::cout << bimap.GetByKey("Понедельник"s).value() << std::endl; // Monday.
+std::cout << bimap.GetByValue("Monday"s).value() << std::endl;    // Понедельник. 
+Юнит-тесты
+Тест 1
+
+BiMap<std::string, std::string> bimap {
+    std::map<std::string, std::string> {
+        {"Meow"s, "Мяу"s},
+        {"Hello"s, "Привет"s},
+    }
+};
+assert(bimap.GetByKey("Meow"s).has_value());
+assert(bimap.GetByKey("Hello"s).has_value());
+assert(!bimap.GetByKey("Tea"s).has_value());
+
+assert(bimap.GetByKey("Meow"s).value() == "Мяу"s);
+assert(bimap.GetByKey("Hello"s).value() == "Привет"s);
+
+assert(bimap.GetByValue("Мяу"s).has_value());
+assert(bimap.GetByValue("Привет"s).has_value());
+assert(!bimap.GetByValue("Чай"s).has_value());
+
+assert(bimap.GetByValue("Мяу"s).value() == "Meow"s);
+assert(bimap.GetByValue("Привет"s).value() == "Hello"s); 
+Тест 2
+
+BiMap<std::string, int> bimap;
+bimap.Insert({"Понедельник"s, 1});
+bimap.Insert({"Среда"s, 3});
+
+assert(bimap.GetByKey("Понедельник"s).has_value());
+assert(bimap.GetByKey("Среда"s).has_value());
+assert(!bimap.GetByKey("Вторник"s).has_value());
+
+assert(bimap.GetByKey("Понедельник"s).value() == 1);
+assert(bimap.GetByKey("Среда"s).value() == 3);
+
+assert(bimap.GetByValue(1).has_value());
+assert(bimap.GetByValue(3).has_value());
+assert(!bimap.GetByValue(4).has_value());
+
+assert(bimap.GetByValue(1).value() == "Понедельник"s);
+assert(bimap.GetByValue(3).value() == "Среда"s); 
