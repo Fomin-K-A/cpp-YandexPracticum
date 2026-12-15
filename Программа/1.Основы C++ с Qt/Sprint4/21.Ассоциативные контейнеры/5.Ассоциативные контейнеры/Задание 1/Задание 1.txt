@@ -1,0 +1,33 @@
+Мы начали рассказ о множествах с утверждения, что они прекрасно подходят для проверки наличия элементов в списке. Давайте воспользуемся этим свойством, чтобы создать программу для учёта гостей.
+Что нужно сделать
+Напишите класс GuestsList, который хранит имена гостей в виде множества строк. Добавьте в класс следующие методы:
+Конструктор с параметрами для инициализации множества гостей.
+Метод CheckGuest, который проверяет, есть ли имя гостя в списке, и возвращает true или false.
+Пример использования класса:
+
+std::set<std::string> guests = {"Alice"s, "Bob"s, "Charlie"s};
+GuestsList guests_list(guests);
+
+std::string guest_name = "Eve"s;
+if (guests_list.CheckGuest(guest_name)) {
+    std::cout << "Гость есть в списке"s <<  << std::endl;
+} else {
+    std::cout << "Гостя нет в списке"s <<  << std::endl;
+} 
+Юнит-тесты
+Тест 1
+
+GuestsList guests_list_0{std::set<std::string>{}};
+assert(!guests_list_0.CheckGuest("Mary"s));
+assert(!guests_list_0.CheckGuest("Ivan"s));
+
+GuestsList guests_list_1{std::set<std::string>{"Eve"s, "Eve"s, "Eve"s}};
+assert( guests_list_1.CheckGuest("Eve"s));
+assert(!guests_list_1.CheckGuest("Lilith"s));
+
+GuestsList guests_list_2{std::set<std::string>{"Alice"s, "Bob"s, "Charlie"s}};
+assert( guests_list_2.CheckGuest("Alice"s));
+assert( guests_list_2.CheckGuest("Bob"s));
+assert( guests_list_2.CheckGuest("Charlie"s));
+assert(!guests_list_2.CheckGuest("Mary"s));
+assert(!guests_list_2.CheckGuest("Ivan"s)); 

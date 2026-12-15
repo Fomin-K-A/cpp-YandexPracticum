@@ -1,0 +1,22 @@
+Множества не только упрощают поиск уникальных значений, но и помогают отслеживать дубликаты.
+Что нужно сделать
+Напишите функцию FindDuplicates, которая принимает вектор элементов любого типа и возвращает новый вектор из тех элементов, которые встретились больше одного раза.  
+Пример использования функции:
+
+std::vector<int> numbers = {1, 2, 2, 3, 4, 4, 4, 4, 4, 5};
+
+std::vector<int> duplicates = FindDuplicates(numbers);
+// duplicates =  [2, 4]. 
+Юнит-тесты
+Тест 1
+
+assert((FindDuplicates<int>({1, 2, 3, 3}) == std::vector{3}));
+assert((FindDuplicates<int>({1, 2, 1, 2}) == std::vector{1, 2}));
+assert((FindDuplicates<char>({'a', 'a', 'b', 'b', 'c'}) == std::vector{'a', 'b'}));
+
+assert((FindDuplicates<std::string>({}) == std::vector<std::string>{}));
+assert((FindDuplicates<int>({27}) == std::vector<int>{}));
+assert((FindDuplicates<int>({1, 2, 3, 4}) == std::vector<int>{}));
+assert((FindDuplicates<char>({'a', 'a', 'a'}) == std::vector{'a'})); 
+Ограничения
+Для подсчёта уникальных значений используйте только множества. Не используйте словари.
