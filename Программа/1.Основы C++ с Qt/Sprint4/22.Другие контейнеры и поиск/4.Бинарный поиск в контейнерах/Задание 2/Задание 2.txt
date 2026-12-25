@@ -1,0 +1,75 @@
+При наборе имени переменной (или метода, функции, класса и так далее) в IDE работает автодополнение. Программа предлагает варианты из доступных имён, основываясь на части, которая уже введена. Современные алгоритмы, которые делают автодополнение, достаточно сложны. Они учитывают множество параметров. Предлагаем написать простой механизм автодополнения, учитывающий только имя.
+Что нужно сделать
+Напишите класс AutocompleteEngine, в котором есть метод для добавления нового имени и метод для поиска вариантов автодополнения по введённой части. Пусть поиск возвращает не более max_names результатов, начинающихся так же, как input.
+Класс обладает следующими методами:
+void AddName(const std::string& name) — добавляет новое имя.
+std::pair<It, It> Autocomplete(const std::string& input, size_t max_names) — ищет имена, начинающиеся так же, как input. Возвращает диапазон подходящих имён в порядке по возрастанию. Элементов в диапазоне должно быть не более, чем max_names.
+Ограничения
+Имена содержат только символы латинского алфавита в нижнем регистре (от a до z).
+Используйте std::set для хранения имён.
+Юнит-тесты
+Тест 1
+
+AutocompleteEngine engine;
+// Для пустого engine любой поиск возвращает пустой диапазон.
+auto range = engine.Autocomplete("", 2);
+assert(std::distance(range.first, range.second) == 0);
+
+engine.AddName("a");
+// Если input равен какому-то имени, оно должно возвращаться в Autocomplete.
+range = engine.Autocomplete("a", 1);
+assert(std::distance(range.first, range.second) == 1);
+assert(*range.first == "a");
+// Поиск по пустому input возвращает первые max_names имён в лексикографическом порядке.
+range = engine.Autocomplete("", 1);
+assert(std::distance(range.first, range.second) == 1);
+assert(*range.first == "a");
+
+// Если подходящих имён нет, возвращается пустой диапазон.
+range = engine.Autocomplete("b", 1);
+assert(std::distance(range.first, range.second) == 0);
+range = engine.Autocomplete("c", 1);
+assert(std::distance(range.first, range.second) == 0);
+
+engine.AddName("ba");
+// Поиск имён, начинающихся с b. Подходит только ba.
+range = engine.Autocomplete("b", 2);
+assert(std::distance(range.first, range.second) == 1);
+assert(*range.first == "ba");
+range = engine.Autocomplete("a", 2);
+assert(std::distance(range.first, range.second) == 1);
+assert(*range.first == "a");
+range = engine.Autocomplete("", 1);
+assert(std::distance(range.first, range.second) == 1);
+assert(*range.first == "a");
+range = engine.Autocomplete("", 2);
+assert(std::distance(range.first, range.second) == 2);
+assert(*range.first == "a"); 
+Тест 2
+
+AutocompleteEngine engine;
+engine.AddName("a");
+engine.AddName("aa");
+engine.AddName("aaa");
+engine.AddName("aba");
+engine.AddName("b");
+engine.AddName("baac");
+engine.AddName("baab");
+engine.AddName("bbc");
+auto range = engine.Autocomplete("", 5);
+assert(std::distance(range.first, range.second) == 5);
+range = engine.Autocomplete("aa", 5);
+assert(std::distance(range.first, range.second) == 2);
+range = engine.Autocomplete("ba", 5);
+assert(std::distance(range.first, range.second) == 2);
+
+range = engine.Autocomplete("aba", 5);
+assert(std::distance(range.first, range.second) == 1);
+range = engine.Autocomplete("a", 5);
+assert(std::distance(range.first, range.second) == 4);
+range = engine.Autocomplete("baa", 5);
+assert(std::distance(range.first, range.second) == 2);
+range = engine.Autocomplete("bb", 5);
+assert(std::distance(range.first, range.second) == 1);
+range = engine.Autocomplete("bbca", 5);
+assert(std::distance(range.first, range.second) == 0); 
